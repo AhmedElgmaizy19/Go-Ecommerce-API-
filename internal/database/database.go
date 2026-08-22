@@ -8,9 +8,10 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-func New(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	dsn := fmt.Sprintf("host=%s,user=%s,password=%s dbname=%s sslmode=disable", cfg.DB_HOST, cfg.DB_USER, cfg.DB_PASSWORD, cfg.DB_NAME)
-	db,err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+// New creates a new GORM database connection using the provided configuration.
+func New(cfg *config.DatabaseConfig) (*gorm.DB, error) {
+	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s sslmode=%s", cfg.Host, cfg.User, cfg.Password, cfg.Name, cfg.SSLMode)
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
 	})
 	if err != nil {
@@ -18,6 +19,3 @@ func New(cfg config.DatabaseConfig) (*gorm.DB, error) {
 	}
 	return db, nil
 }
-
-
- 

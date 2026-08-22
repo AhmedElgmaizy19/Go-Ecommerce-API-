@@ -25,7 +25,7 @@ lint:
 	 @golangci-lint run
 
 fmt:
-	gofmt -w .
+	 go fmt ./...
 
 migrate-up:
 	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" up

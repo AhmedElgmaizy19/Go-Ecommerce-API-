@@ -1,22 +1,32 @@
 package main
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/logger"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/server"
 )
 
 func main() {
-	log :=  logger.New()
+	log := logger.New()
 
-	cfg ,err := config.Load()
+	cfg, err := config.Load()
 
-	if err!= nil {
+	if err != nil {
 		log.Fatal().Err(err).Msg("failed to load config")
 
 	}
 
-	db, err :=  database.New(cfg.Database)
+	db, err := database.New(&cfg.Database)
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to connect to database")
 	}
@@ -25,6 +35,41 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to get database connection")
 	}
-	defer mainDB.Close()
+	defer func() {
+		if err := mainDB.Close(); err != nil {
+			log.Error().Err(err).Msg("failed to close database connection")
+		}
+	}()
 
+	server := server.NewServer(cfg, &log)
+	router := server.SetupRoutes()
+
+	httpServer := &http.Server{
+		Addr:         fmt.Sprintf(":%s", cfg.Server.Port),
+		Handler:      router,
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
+	}
+
+	go func() {
+		log.Info().Str("port", cfg.Server.Port).Msg("starting http server")
+		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal().Err(err).Msg("failed to start http server")
+		}
+	}()
+
+	shutdownSignalCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	<-shutdownSignalCtx.Done()
+	log.Info().Msg("shutdown signal received")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := httpServer.Shutdown(ctx); err != nil {
+		log.Error().Err(err).Msg("failed to shutdown http server")
+	}
+
+	log.Info().Msg("http server stopped gracefully")
 }

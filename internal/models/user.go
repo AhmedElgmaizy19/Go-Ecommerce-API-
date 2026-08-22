@@ -6,6 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// User represents a user in the system.
 type User struct {
 	ID        uint           `json:"id" gorm:"primaryKey"`
 	Email     string         `json:"email" gorm:"uniqueIndex;not null"`
@@ -25,13 +26,17 @@ type User struct {
 	Cart          Cart           `json:"-"`
 }
 
+// UserRole represents the role of a user in the system.
 type UserRole string
 
 const (
+	// UserRoleCustomer represents a customer role.
 	UserRoleCustomer UserRole = "customer"
+	// UserRoleAdmin represents an admin role.
 	UserRoleAdmin    UserRole = "admin"
 )
 
+// RefreshToken represents a refresh token for a user.
 type RefreshToken struct {
 	ID        uint           `json:"id" gorm:"primaryKey"`
 	UserID    uint           `json:"user_id" gorm:"not null"`

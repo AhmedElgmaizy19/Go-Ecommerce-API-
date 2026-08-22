@@ -1,13 +1,13 @@
 package config
 
 import (
+	"github.com/joho/godotenv"
 	"os"
 	"strconv"
 	"time"
-	"github.com/joho/godotenv"
 )
 
-
+// Config holds the configuration settings for the application.
 type Config struct {
 	Server   ServerConfig
 	Database DatabaseConfig
@@ -16,30 +16,30 @@ type Config struct {
 	Upload   UploadConfig
 }
 
-
+// ServerConfig holds the server-related configuration settings.
 type ServerConfig struct {
-	Port string
+	Port    string
 	GinMode string
 }
 
-
+// DatabaseConfig holds the database-related configuration settings.
 type DatabaseConfig struct {
-	DB_HOST string
-	DB_PORT string
-	DB_USER string
-	DB_PASSWORD string
-	DB_NAME string
-	SSL_MODE string
+	Host     string
+	Port     string
+	User     string
+	Password string
+	Name     string
+	SSLMode  string
 }
 
-
+// JWTConfig holds the JWT-related configuration settings.
 type JWTConfig struct {
-	Secret string
-	ExpiresIn time.Duration
+	Secret              string
+	ExpiresIn           time.Duration
 	RefreshTokenExpires time.Duration
 }
 
-
+// AWSConfig holds the AWS-related configuration settings.
 type AWSConfig struct {
 	Region          string
 	AccessKeyID     string
@@ -49,21 +49,22 @@ type AWSConfig struct {
 	EventQueueName  string
 }
 
-
+// UploadConfig holds the file upload-related configuration settings.
 type UploadConfig struct {
-	Path string
+	Path    string
 	MaxSize int64
 }
 
-func  Load() (*Config, error) {
+// Load loads the configuration settings from environment variables and returns a Config struct.
+func Load() (*Config, error) {
 	_ = godotenv.Load()
-	
-	jwtExpiresIn,err := time.ParseDuration(getEnv("JWT_EXPIRES_IN", "24h"))
+
+	jwtExpiresIn, err := time.ParseDuration(getEnv("JWT_EXPIRES_IN", "24h"))
 	if err != nil {
 		return nil, err
 	}
-	 
-	RefreshTokenExpires,err := time.ParseDuration(getEnv("JWT_REFRESH_TOKEN_EXPIRES", "168h"))
+	// Parse the refresh token expiration duration from the environment variable.
+	RefreshTokenExpires, err := time.ParseDuration(getEnv("JWT_REFRESH_TOKEN_EXPIRES", "168h"))
 	if err != nil {
 		return nil, err
 	}
@@ -74,39 +75,39 @@ func  Load() (*Config, error) {
 
 	return &Config{
 		Server: ServerConfig{
-			Port: getEnv("PORT", "8080"),
+			Port:    getEnv("PORT", "8080"),
 			GinMode: getEnv("GIN_MODE", "debug"),
 		},
 		Database: DatabaseConfig{
-			DB_HOST: getEnv("DB_HOST", "localhost"),
-			DB_PORT: getEnv("DB_PORT", "5432"),
-			DB_USER: getEnv("DB_USER", "postgres"),
-			DB_PASSWORD: getEnv("DB_PASSWORD", "password"),
-			DB_NAME: getEnv("DB_NAME", "ecommerce_shop"),
-			SSL_MODE: getEnv("SSL_MODE", "disable"),
+			Host:     getEnv("DB_HOST", "localhost"),
+			Port:     getEnv("DB_PORT", "5432"),
+			User:     getEnv("DB_USER", "postgres"),
+			Password: getEnv("DB_PASSWORD", "password"),
+			Name:     getEnv("DB_NAME", "ecommerce_shop"),
+			SSLMode:  getEnv("SSL_MODE", "disable"),
 		},
 		JWT: JWTConfig{
-			Secret: getEnv("JWT_SECRET", "your-secret-key"),
-			ExpiresIn: jwtExpiresIn,
+			Secret:              getEnv("JWT_SECRET", "your-secret-key"),
+			ExpiresIn:           jwtExpiresIn,
 			RefreshTokenExpires: RefreshTokenExpires,
 		},
 		AWS: AWSConfig{
-			Region: getEnv("AWS_REGION", "us-east-1"),
-			AccessKeyID: getEnv("AWS_ACCESS_KEY_ID", ""),
+			Region:          getEnv("AWS_REGION", "us-east-1"),
+			AccessKeyID:     getEnv("AWS_ACCESS_KEY_ID", ""),
 			SecretAccessKey: getEnv("AWS_SECRET_ACCESS_KEY", ""),
-			S3Bucket: getEnv("AWS_S3_BUCKET", ""),
-			S3Endpoint: getEnv("AWS_S3_ENDPOINT", ""),
-			EventQueueName: getEnv("AWS_EVENT_QUEUE_NAME", ""),
+			S3Bucket:        getEnv("AWS_S3_BUCKET", ""),
+			S3Endpoint:      getEnv("AWS_S3_ENDPOINT", ""),
+			EventQueueName:  getEnv("AWS_EVENT_QUEUE_NAME", ""),
 		},
 		Upload: UploadConfig{
-			Path: getEnv("UPLOAD_PATH", "./uploads"),
+			Path:    getEnv("UPLOAD_PATH", "./uploads"),
 			MaxSize: maxUploadSize,
 		},
 	}, nil
 
 }
 
-func getEnv(key string , defaultValue string) string {
+func getEnv(key string, defaultValue string) string {
 	value := os.Getenv(key)
 	if value == "" {
 		return defaultValue

@@ -1,0 +1,51 @@
+package server
+
+import (
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
+	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog"
+)
+
+// Server represents the HTTP server for the application.
+type Server struct {
+	config *config.Config
+	logger *zerolog.Logger
+}
+
+// NewServer creates a new Server instance with the provided configuration and logger.
+func NewServer(config *config.Config, logger *zerolog.Logger) *Server {
+	return &Server{
+		config: config,
+		logger: logger,
+	}
+}
+// SetupRoutes sets up the routes for the server and returns a gin.Engine instance.
+func (s *Server) SetupRoutes() *gin.Engine {
+	router := gin.New()
+	router.Use(gin.Logger())
+	router.Use(gin.Recovery())
+	router.Use(s.corsMiddleware())
+	router.GET("/health", s.healthCheckHandler)
+	return router
+}
+
+func (s *Server) healthCheckHandler(c *gin.Context) {
+	c.JSON(200, gin.H{
+		"status": "ok",
+	})
+}
+
+func (s *Server) corsMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		c.Writer.Header().Set("Access-Control-Allow-Headers", "Origin, Content-Type, Authorization")
+
+		if c.Request.Method == "OPTIONS" {
+			c.AbortWithStatus(204)
+			return
+		}
+
+		c.Next()
+	}
+}
