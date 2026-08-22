@@ -1,7 +1,6 @@
 package main
 
 import (
-	
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/logger"
