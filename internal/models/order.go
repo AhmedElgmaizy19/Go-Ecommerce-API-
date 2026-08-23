@@ -26,11 +26,11 @@ type OrderStatus string
 
 const (
 	// OrderStatusPending indicates that the order is pending and has not been processed yet.
-	OrderStatusPending   OrderStatus = "pending"
+	OrderStatusPending OrderStatus = "pending"
 	// OrderStatusConfirmed indicates that the order has been confirmed and is being processed.
 	OrderStatusConfirmed OrderStatus = "confirmed"
 	// OrderStatusShipped indicates that the order has been shipped to the customer.
-	OrderStatusShipped   OrderStatus = "shipped"
+	OrderStatusShipped OrderStatus = "shipped"
 	// OrderStatusDelivered indicates that the order has been delivered to the customer.
 	OrderStatusDelivered OrderStatus = "delivered"
 	// OrderStatusCancelled indicates that the order has been cancelled.

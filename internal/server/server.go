@@ -19,6 +19,7 @@ func NewServer(config *config.Config, logger *zerolog.Logger) *Server {
 		logger: logger,
 	}
 }
+
 // SetupRoutes sets up the routes for the server and returns a gin.Engine instance.
 func (s *Server) SetupRoutes() *gin.Engine {
 	router := gin.New()

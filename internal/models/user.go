@@ -33,7 +33,7 @@ const (
 	// UserRoleCustomer represents a customer role.
 	UserRoleCustomer UserRole = "customer"
 	// UserRoleAdmin represents an admin role.
-	UserRoleAdmin    UserRole = "admin"
+	UserRoleAdmin UserRole = "admin"
 )
 
 // RefreshToken represents a refresh token for a user.
