@@ -96,7 +96,7 @@ func (s *AuthService) GenerateAuthResponse(user *models.User) (*dto.AuthResponse
 func (s *AuthService) LoginUser(req *dto.LoginRequest) (*dto.AuthResponse, error) {
 	var user models.User
 
-	if err := s.db.Where("email = ?", req.Email).First(&user).Error; err != nil {
+	if err := s.db.Where("email = ? AND is_active = ?", req.Email, true).First(&user).Error; err != nil {
 		return nil, errors.New("invalid credentials")
 	}
 
@@ -105,4 +105,27 @@ func (s *AuthService) LoginUser(req *dto.LoginRequest) (*dto.AuthResponse, error
 	}
 
 	return s.GenerateAuthResponse(&user)
+}
+
+
+func (s *AuthService) RefreshToken(req *dto.RefreshTokenRequest) (*dto.AuthResponse, error) {
+	claims , err := utils.ValidateToken(req.RefreshToken, s.config.JWT.Secret)
+	if err != nil {
+		return nil, errors.New("invalid refresh token")
+	}
+
+	var refreshToken models.RefreshToken
+
+	if err := s.db.Where("token = ? AND expires_at > ?", req.RefreshToken, time.Now()).First(&refreshToken).Error; err != nil {
+		return nil, errors.New("invalid refresh token")
+	}
+	
+	var user models.User
+	if err := s.db.First(&user,claims.UserID).Error; err != nil {
+		return nil, errors.New("user not found")
+	}
+	s.db.Delete(&refreshToken)
+
+	return s.GenerateAuthResponse(&user)
+
 }
