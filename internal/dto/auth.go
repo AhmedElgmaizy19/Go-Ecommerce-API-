@@ -1,5 +1,4 @@
 package dto
-
 import "time"
 
 type RegisterRequest struct {

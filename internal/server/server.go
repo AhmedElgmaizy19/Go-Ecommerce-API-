@@ -4,18 +4,21 @@ import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
+	"gorm.io/gorm"
 )
 
 // Server represents the HTTP server for the application.
 type Server struct {
 	config *config.Config
+	db    *gorm.DB
 	logger *zerolog.Logger
 }
 
 // NewServer creates a new Server instance with the provided configuration and logger.
-func NewServer(config *config.Config, logger *zerolog.Logger) *Server {
+func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger) *Server {
 	return &Server{
 		config: config,
+		db: db,
 		logger: logger,
 	}
 }

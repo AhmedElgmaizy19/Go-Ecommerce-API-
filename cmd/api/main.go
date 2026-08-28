@@ -41,7 +41,7 @@ func main() {
 		}
 	}()
 
-	server := server.NewServer(cfg, &log)
+	server := server.NewServer(cfg,db,&log)
 	router := server.SetupRoutes()
 
 	httpServer := &http.Server{
