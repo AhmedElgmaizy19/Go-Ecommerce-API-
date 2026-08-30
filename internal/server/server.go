@@ -31,9 +31,9 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.Use(s.corsMiddleware())
 	router.GET("/health", s.healthCheckHandler)
 
-	router.Group("api/v1") 
+	api :=router.Group("/api/v1") 
 	{
-		auth := router.Group("/auth") 
+		auth := api.Group("/auth") 
 		{
 			auth.POST("/register",s.register)
 			auth.POST("/login", s.login)

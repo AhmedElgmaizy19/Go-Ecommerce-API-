@@ -26,7 +26,9 @@ func NewAuthService(db *gorm.DB, config *config.Config) *AuthService {
 func (s *AuthService) RegisterUser(req *dto.RegisterRequest) (*dto.AuthResponse, error) {
 	var user models.User
 
-	if err := s.db.Where("email = ?", req.Email).First(&user).Error; err != nil {
+	if err := s.db.Where("email = ?", req.Email).First(&user).Error; err == nil {
+		return nil, errors.New("user already exists")
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errors.New("failed to check if user exists")
 	}
 
