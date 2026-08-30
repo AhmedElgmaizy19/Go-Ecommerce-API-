@@ -68,3 +68,21 @@ func (s *Server) refreshToken(c *gin.Context) {
 	utils.SuccessResponse(c,"token refreshed successfully",RefreshResponse)
 }
 
+
+func (s *Server) logout(c *gin.Context) {
+	var req dto.RefreshTokenRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.BadRequestResponse(c,"invalid Request body",err)
+		return
+	}
+
+	authServices := services.NewAuthService(s.db, s.config)
+	err := authServices.LogoutUser(req.RefreshToken)
+	if err != nil {
+		utils.BadRequestResponse(c,"failed to logout user",err)
+		return
+	}
+
+	utils.SuccessResponse(c,"user logged out successfully",nil)
+}

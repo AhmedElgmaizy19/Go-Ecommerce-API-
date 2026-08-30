@@ -129,3 +129,8 @@ func (s *AuthService) RefreshToken(req *dto.RefreshTokenRequest) (*dto.AuthRespo
 	return s.GenerateAuthResponse(&user)
 
 }
+
+func (s *AuthService) LogoutUser (refreshToken string) error {
+	var token models.RefreshToken
+	return s.db.Where("token = ?", refreshToken).Delete(&token).Error
+}
