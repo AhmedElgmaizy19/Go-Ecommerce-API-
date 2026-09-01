@@ -40,6 +40,17 @@ func (s *Server) SetupRoutes() *gin.Engine {
 			auth.POST("/refresh", s.refreshToken)
 			auth.POST("/logout", s.logout)
 		}
+
+		protected := api.Group("/")
+		protected.Use(s.authMiddleware())
+		{
+			userRoutes := protected.Group("/user")
+			{
+				userRoutes.GET("/profile", s.GetProfile)
+				userRoutes.PATCH("/profile", s.UpdateProfile)
+			}
+		}
+
 	}
 	return router
 }
