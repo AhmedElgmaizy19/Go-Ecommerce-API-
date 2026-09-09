@@ -47,7 +47,7 @@ func (s *Server) SetupRoutes() *gin.Engine {
 			userRoutes := protected.Group("/user")
 			{
 				userRoutes.GET("/profile", s.GetProfile)
-				userRoutes.PATCH("/profile", s.UpdateProfile)
+				userRoutes.PUT("/profile", s.UpdateProfile)
 			}
 		}
 
