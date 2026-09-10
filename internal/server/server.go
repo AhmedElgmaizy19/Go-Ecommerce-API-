@@ -51,6 +51,28 @@ func (s *Server) SetupRoutes() *gin.Engine {
 			}
 		}
 
+		// category routes
+		categoryRoutes := protected.Group("/categories")
+		{
+			categoryRoutes.POST("/",s.adminMiddleware(), s.createCategory)
+			categoryRoutes.PUT("/:id",s.adminMiddleware(), s.updateCategory)
+			categoryRoutes.DELETE("/:id",s.adminMiddleware(), s.deleteCategory)
+
+		}
+
+		// product routes
+		productRoutes := protected.Group("/products")
+		{
+			productRoutes.POST("/",s.adminMiddleware(), s.createProduct)
+			productRoutes.PUT("/:id",s.adminMiddleware(), s.updateProduct)
+			productRoutes.DELETE("/:id",s.adminMiddleware(), s.deleteProduct)
+		}
+
+		// puplic routes
+		api.GET("/categories", s.getCategories)
+		api.GET("/products", s.getProducts)
+		api.GET("/products/:id", s.getProduct)
+
 	}
 	return router
 }

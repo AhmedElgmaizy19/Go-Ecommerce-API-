@@ -199,5 +199,5 @@ func (s *Server) deleteProduct(c *gin.Context) {
 		return
 	}
 
-	utils.SuccessResponse(c, "Product deleted successfully", nil)
+	utils.NoContentResponse(c, "Product deleted successfully")
 }

@@ -95,3 +95,12 @@ func PaginatedSuccessResponse(c *gin.Context, message string, data any, meta Pag
 		Meta: meta,
 	})
 }
+
+
+func NoContentResponse(c *gin.Context, message string) {
+	c.JSON(http.StatusNoContent, Response{
+		Success: true,
+		Message: message,
+		Data:    nil,
+	})
+}
