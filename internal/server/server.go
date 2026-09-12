@@ -2,6 +2,7 @@ package server
 
 import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
@@ -12,14 +13,24 @@ type Server struct {
 	config *config.Config
 	db    *gorm.DB
 	logger *zerolog.Logger
+	authService *services.AuthService
+	productService *services.ProductService
+	userService *services.UserService
 }
 
 // NewServer creates a new Server instance with the provided configuration and logger.
-func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger) *Server {
+func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger,
+	authService *services.AuthService,
+	productService *services.ProductService,
+	userService *services.UserService,
+	) *Server {
 	return &Server{
 		config: config,
 		db: db,
 		logger: logger,
+		authService: authService,
+		productService: productService,
+		userService: userService,
 	}
 }
 

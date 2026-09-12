@@ -14,6 +14,7 @@ import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/logger"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/server"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 )
 
 func main() {
@@ -40,8 +41,10 @@ func main() {
 			log.Error().Err(err).Msg("failed to close database connection")
 		}
 	}()
-
-	server := server.NewServer(cfg,db,&log)
+	authService := services.NewAuthService(db, cfg)
+	productService := services.NewProductService(db)
+	userService := services.NewUserService(db)
+	server := server.NewServer(cfg,db,&log, authService, productService, userService)
 	router := server.SetupRoutes()
 
 	httpServer := &http.Server{

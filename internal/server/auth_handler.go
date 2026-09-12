@@ -2,7 +2,6 @@ package server
 
 import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/dto"
-	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/utils"
 	"github.com/gin-gonic/gin"
 )
@@ -17,8 +16,8 @@ func (s *Server) register(c *gin.Context) {
 		return
 	}
 
-	authServices := services.NewAuthService(s.db, s.config)
-	authResponse, err := authServices.RegisterUser(&req)
+	
+	authResponse, err := s.authService.RegisterUser(&req)
 	if err != nil {
 		utils.BadRequestResponse(c,"failed to register user",err)
 		return
@@ -37,8 +36,8 @@ func (s *Server) login(c *gin.Context) {
 		return
 	}
 
-	authServices := services.NewAuthService(s.db, s.config)
-	authResponse, err := authServices.LoginUser(&req)
+	
+	authResponse, err := s.authService.LoginUser(&req)
 	if err != nil {
 		utils.BadRequestResponse(c,"failed to login user",err)
 		return
@@ -58,8 +57,8 @@ func (s *Server) refreshToken(c *gin.Context) {
 		return
 	}
 
-	authServices := services.NewAuthService(s.db, s.config)
-	RefreshResponse, err := authServices.RefreshToken(&req)
+	
+	RefreshResponse, err := s.authService.RefreshToken(&req)
 	if err != nil {
 		utils.BadRequestResponse(c,"failed to refresh token",err)
 		return
@@ -77,8 +76,7 @@ func (s *Server) logout(c *gin.Context) {
 		return
 	}
 
-	authServices := services.NewAuthService(s.db, s.config)
-	err := authServices.LogoutUser(req.RefreshToken)
+	err := s.authService.LogoutUser(req.RefreshToken)
 	if err != nil {
 		utils.BadRequestResponse(c,"failed to logout user",err)
 		return
@@ -91,8 +89,9 @@ func (s *Server) logout(c *gin.Context) {
 func (s *Server) GetProfile(c *gin.Context) {
 	userId := c.GetUint("userID")
 
-	userService := services.NewUserService(s.db)
-	user, err := userService.GetProfile(userId)
+
+
+	user, err := s.userService.GetProfile(userId)
 	if err != nil {
 		utils.NotFoundResponse(c, "failed to get user profile")
 		return
@@ -112,8 +111,9 @@ func (s *Server) UpdateProfile(c *gin.Context) {
 		return
 	}
 
-	userService := services.NewUserService(s.db)
-	user, err := userService.UpdateProfile(userId, req)
+
+
+	user, err := s.userService.UpdateProfile(userId, req)
 	if err != nil {
 		utils.NotFoundResponse(c, "failed to update user profile")
 		return
