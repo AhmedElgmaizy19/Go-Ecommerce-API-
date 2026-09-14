@@ -16,6 +16,7 @@ type Server struct {
 	authService *services.AuthService
 	productService *services.ProductService
 	userService *services.UserService
+	uploadService *services.UploadService
 }
 
 // NewServer creates a new Server instance with the provided configuration and logger.
@@ -23,6 +24,7 @@ func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger,
 	authService *services.AuthService,
 	productService *services.ProductService,
 	userService *services.UserService,
+	uploadService *services.UploadService,
 	) *Server {
 	return &Server{
 		config: config,

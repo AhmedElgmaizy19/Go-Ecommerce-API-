@@ -5,8 +5,6 @@ import (
 
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/dto"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/utils"
-	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/providers"
-	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 	"github.com/gin-gonic/gin"
 )
 
@@ -218,11 +216,10 @@ func (s *Server) uploadProductImage(c *gin.Context) {
 		utils.BadRequestResponse(c, "Image file too large", nil)
 		return
 	}
-	uploadprovider := providers.NewLocalProvider(s.config.Upload.Path)
-	upladService := services.NewUploadService(uploadprovider)
 
 
-	url,err := upladService.UploadFile(file,uint(id))
+
+	url,err := s.uploadService.UploadFile(file,uint(id))
 	if err != nil {
 		utils.InternalServerErrorResponse(c, "Failed to upload product image", err)
 		return

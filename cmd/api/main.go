@@ -13,6 +13,7 @@ import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/logger"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/providers"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/server"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 )
@@ -44,7 +45,8 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	productService := services.NewProductService(db)
 	userService := services.NewUserService(db)
-	server := server.NewServer(cfg,db,&log, authService, productService, userService)
+	uploadService := services.NewUploadService(providers.NewLocalProvider(cfg.Upload.Path))
+	server := server.NewServer(cfg,db,&log, authService, productService, userService,uploadService)
 	router := server.SetupRoutes()
 
 	httpServer := &http.Server{
