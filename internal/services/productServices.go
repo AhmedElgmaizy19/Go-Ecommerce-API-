@@ -196,6 +196,22 @@ func (p *ProductService) DeleteProudct(id uint) error {
 }
 
 
+
+func (p *ProductService) AddProductImage(productID uint, URL string, altText string) (error) {
+	var count int64
+	p.db.Model(&models.ProductImage{}).Where("product_id = ?", productID).Count(&count)
+
+	productImage := models.ProductImage{
+		ProductID: productID,
+		URL:       URL,
+		AltText:   altText,
+		IsPrimary: count == 0, // Set as primary if it's the first image
+	}
+
+	return  p.db.Create(&productImage).Error
+}
+
+
 func (p *ProductService) ConvertToProudctResponse(product *models.Product) *dto.ProductResponse {
 	images := make([]dto.ProductImageResponse, len(product.Images))
 	for i := range product.Images {
