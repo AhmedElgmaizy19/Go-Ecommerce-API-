@@ -24,12 +24,12 @@ func NewUploadService(uploadProvider interfaces.UploadService) *UploadService {
 
 
 
-func (s *UploadService) UploadFile(file *multipart.FileHeader, productID string) (string, error) {
+func (s *UploadService) UploadFile(file *multipart.FileHeader, productID uint) (string, error) {
 	ext := strings.ToLower(filepath.Ext(file.Filename))
 	if !isValidImageExtension(ext) {
 		return "", fmt.Errorf("invalid file extension")
 	}
-	path := fmt.Sprintf("products/%s/image%s", productID, ext)
+	path := fmt.Sprintf("products/%d/image%s", productID, ext)
 	return s.uploadProvider.UploadFile(file, path)
 }
 

@@ -5,6 +5,8 @@ import (
 
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/dto"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/utils"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/providers"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 	"github.com/gin-gonic/gin"
 )
 
@@ -195,4 +197,41 @@ func (s *Server) deleteProduct(c *gin.Context) {
 	}
 
 	utils.NoContentResponse(c, "Product deleted successfully")
+}
+
+
+
+func (s *Server) uploadProductImage(c *gin.Context) {
+	id , err :=  strconv.ParseUint(c.Param("id"),10,32)
+	if err != nil {
+		utils.BadRequestResponse(c, "Invalid product ID", err)
+		return
+	}
+
+	file, err := c.FormFile("image")
+	if err != nil {
+		utils.BadRequestResponse(c, "Failed to get image file", err)
+		return
+	}
+
+	if file.Size > s.config.Upload.MaxSize { 
+		utils.BadRequestResponse(c, "Image file too large", nil)
+		return
+	}
+	uploadprovider := providers.NewLocalProvider(s.config.Upload.Path)
+	upladService := services.NewUploadService(uploadprovider)
+
+
+	url,err := upladService.UploadFile(file,uint(id))
+	if err != nil {
+		utils.InternalServerErrorResponse(c, "Failed to upload product image", err)
+		return
+	}
+
+	if err := s.productService.AddProductImage(uint(id),url,file.Filename);err!=nil{
+		utils.InternalServerErrorResponse(c, "Failed to save product image", err)
+		return
+	}
+
+	utils.SuccessResponse(c, "Product image uploaded successfully", gin.H{"image_url": url})
 }
