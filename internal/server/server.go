@@ -10,13 +10,13 @@ import (
 
 // Server represents the HTTP server for the application.
 type Server struct {
-	config *config.Config
-	db    *gorm.DB
-	logger *zerolog.Logger
-	authService *services.AuthService
+	config         *config.Config
+	db             *gorm.DB
+	logger         *zerolog.Logger
+	authService    *services.AuthService
 	productService *services.ProductService
-	userService *services.UserService
-	uploadService *services.UploadService
+	userService    *services.UserService
+	uploadService  *services.UploadService
 }
 
 // NewServer creates a new Server instance with the provided configuration and logger.
@@ -25,14 +25,15 @@ func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger,
 	productService *services.ProductService,
 	userService *services.UserService,
 	uploadService *services.UploadService,
-	) *Server {
+) *Server {
 	return &Server{
-		config: config,
-		db: db,
-		logger: logger,
-		authService: authService,
+		config:         config,
+		db:             db,
+		logger:         logger,
+		authService:    authService,
 		productService: productService,
-		userService: userService,
+		userService:    userService,
+		uploadService:  uploadService,
 	}
 }
 
@@ -46,11 +47,11 @@ func (s *Server) SetupRoutes() *gin.Engine {
 
 	router.Static("/uploads", "./uploads")
 
-	api :=router.Group("/api/v1") 
+	api := router.Group("/api/v1")
 	{
-		auth := api.Group("/auth") 
+		auth := api.Group("/auth")
 		{
-			auth.POST("/register",s.register)
+			auth.POST("/register", s.register)
 			auth.POST("/login", s.login)
 			auth.POST("/refresh", s.refreshToken)
 			auth.POST("/logout", s.logout)
@@ -69,19 +70,19 @@ func (s *Server) SetupRoutes() *gin.Engine {
 		// category routes
 		categoryRoutes := protected.Group("/categories")
 		{
-			categoryRoutes.POST("/",s.adminMiddleware(), s.createCategory)
-			categoryRoutes.PUT("/:id",s.adminMiddleware(), s.updateCategory)
-			categoryRoutes.DELETE("/:id",s.adminMiddleware(), s.deleteCategory)
+			categoryRoutes.POST("/", s.adminMiddleware(), s.createCategory)
+			categoryRoutes.PUT("/:id", s.adminMiddleware(), s.updateCategory)
+			categoryRoutes.DELETE("/:id", s.adminMiddleware(), s.deleteCategory)
 
 		}
 
 		// product routes
 		productRoutes := protected.Group("/products")
 		{
-			productRoutes.POST("/",s.adminMiddleware(), s.createProduct)
-			productRoutes.PUT("/:id",s.adminMiddleware(), s.updateProduct)
-			productRoutes.DELETE("/:id",s.adminMiddleware(), s.deleteProduct)
-			productRoutes.POST("/:id/image",s.adminMiddleware(), s.uploadProductImage)
+			productRoutes.POST("/", s.adminMiddleware(), s.createProduct)
+			productRoutes.PUT("/:id", s.adminMiddleware(), s.updateProduct)
+			productRoutes.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
+			productRoutes.POST("/:id/image", s.uploadProductImage)
 		}
 
 		// puplic routes

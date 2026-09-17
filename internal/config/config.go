@@ -53,6 +53,7 @@ type AWSConfig struct {
 type UploadConfig struct {
 	Path    string
 	MaxSize int64
+	UploadeProvider string
 }
 
 // Load loads the configuration settings from environment variables and returns a Config struct.
@@ -102,6 +103,7 @@ func Load() (*Config, error) {
 		Upload: UploadConfig{
 			Path:    getEnv("UPLOAD_PATH", "./uploads"),
 			MaxSize: maxUploadSize,
+			UploadeProvider : getEnv("UPLOAD_PROVIDER","local"),
 		},
 	}, nil
 

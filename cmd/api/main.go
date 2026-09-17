@@ -12,6 +12,7 @@ import (
 
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/interfaces"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/logger"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/providers"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/server"
@@ -45,7 +46,16 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	productService := services.NewProductService(db)
 	userService := services.NewUserService(db)
-	uploadService := services.NewUploadService(providers.NewLocalProvider(cfg.Upload.Path))
+		
+	var uploadProvider interfaces.UploadService
+
+	if cfg.Upload.UploadeProvider == "s3" {
+		 uploadProvider = providers.NewS3Provider(cfg)
+	}else {
+		 uploadProvider  = providers.NewLocalProvider(cfg.Upload.Path)
+	}
+
+	uploadService := services.NewUploadService(uploadProvider)
 	server := server.NewServer(cfg,db,&log, authService, productService, userService,uploadService)
 	router := server.SetupRoutes()
 
