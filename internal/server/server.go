@@ -82,7 +82,7 @@ func (s *Server) SetupRoutes() *gin.Engine {
 			productRoutes.POST("/", s.adminMiddleware(), s.createProduct)
 			productRoutes.PUT("/:id", s.adminMiddleware(), s.updateProduct)
 			productRoutes.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
-			productRoutes.POST("/:id/image", s.uploadProductImage)
+			productRoutes.POST("/:id/image",s.adminMiddleware() ,s.uploadProductImage)
 		}
 
 		// puplic routes
