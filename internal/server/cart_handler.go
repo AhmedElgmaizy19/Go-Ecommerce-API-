@@ -9,7 +9,7 @@ import (
 )
 
 
-func (s *Server) GetCart(c *gin.Context) {
+func (s *Server) getCart(c *gin.Context) {
 	id := c.GetUint("user_id")
 
 	cart , err := s.cartService.GetCart(id)
@@ -22,7 +22,7 @@ utils.SuccessResponse(c, "cart retrieved successfully", cart)
 }
 
 
-func (s *Server) AddToCart(c *gin.Context) {
+func (s *Server) addToCart(c *gin.Context) {
 	id := c.GetUint("user_id")
 
 	var req *dto.AddToCartRequest
@@ -41,7 +41,7 @@ func (s *Server) AddToCart(c *gin.Context) {
 }
 
 
-func (s *Server) UpdateCartItem(c *gin.Context) {
+func (s *Server) updateCartItem(c *gin.Context) {
 	userID := c.GetUint("user_id")
 	id ,err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
@@ -66,7 +66,7 @@ func (s *Server) UpdateCartItem(c *gin.Context) {
 }
 
 
-func (s *Server) RemoveFromCart(c *gin.Context) {
+func (s *Server) removeFromCart(c *gin.Context) {
 	userID := c.GetUint("user_id")
 	id , err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {

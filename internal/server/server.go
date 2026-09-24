@@ -18,6 +18,7 @@ type Server struct {
 	userService    *services.UserService
 	uploadService  *services.UploadService
 	cartService   *services.CartService
+	orderService  *services.OrderService
 }
 
 // NewServer creates a new Server instance with the provided configuration and logger.
@@ -27,6 +28,7 @@ func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger,
 	userService *services.UserService,
 	uploadService *services.UploadService,
 	cartService *services.CartService,
+	orderService *services.OrderService,
 ) *Server {
 	return &Server{
 		config:         config,
@@ -37,6 +39,7 @@ func NewServer(config *config.Config, db *gorm.DB, logger *zerolog.Logger,
 		userService:    userService,
 		uploadService:  uploadService,
 		cartService:    cartService,
+		orderService: orderService,
 	}
 }
 
@@ -90,10 +93,17 @@ func (s *Server) SetupRoutes() *gin.Engine {
 
 		cartRoutes := protected.Group("/cart")
 		{
-			cartRoutes.GET("/", s.GetCart)
-			cartRoutes.POST("/items", s.AddToCart)
-			cartRoutes.PUT("/items/:id", s.UpdateCartItem)
-			cartRoutes.DELETE("/items/:id", s.RemoveFromCart)
+			cartRoutes.GET("/", s.getCart)
+			cartRoutes.POST("/items", s.addToCart)
+			cartRoutes.PUT("/items/:id", s.updateCartItem)
+			cartRoutes.DELETE("/items/:id", s.removeFromCart)
+		}
+
+		orderRoutes := protected.Group("/order")
+		{
+			orderRoutes.POST("/",s.createOrderHandler)
+			orderRoutes.GET("/",s.getOrdersHandler)
+			orderRoutes.GET("/:id",s.getOrderHandler)
 		}
 
 		// puplic routes
