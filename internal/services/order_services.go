@@ -6,6 +6,7 @@ import (
 
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/dto"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/models"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/utils"
 	"gorm.io/gorm"
 )
 
@@ -85,6 +86,69 @@ func (s *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 
 }
 
+func (s *OrderService) GetOrders(userID uint ,page,limit int) ([]dto.OrderResponse,*utils.PaginationMeta,error) {
+	if page < 1 {
+		page = 1
+	}
+
+	if limit > 100 {
+		limit = 100
+	}
+
+	if limit < 1 {
+		limit = 1
+	}
+
+	offset := (page - 1) * limit
+
+	var orders  []models.Order
+	var total int64
+
+	s.db.Model(&models.Order{}).Where("user_id=?",userID).Count(&total)
+
+	if err := s.db.Preload("OrderItems.Product.Category").
+	Where("user_id=?",userID).
+	Order("created_at DESC").
+	Offset(offset).
+	Limit(limit).Find(&orders).Error;err!=nil{
+		return nil,nil,err
+	}
+
+	response := make([]dto.OrderResponse,len(orders))
+	for i := range orders {
+		order := &orders[i]
+		
+		response[i] = *s.ConvertOrderToResponse(order)
+		
+	}
+
+	totalPage := int((total + int64(limit) - 1) / int64(limit))
+
+	pagenation := utils.PaginationMeta{
+		Page: page,
+		Limit: limit,
+		Total: total,
+		TotalPages: totalPage,
+	}
+
+	return response,&pagenation,nil
+
+
+}
+
+func (s *OrderService) GetOrder(userId, orderID uint) (*dto.OrderResponse,error) {
+	var order models.Order
+
+	if err :=s.db.Preload("OrderItems.Product.Category").
+	Where("id=? AND user_id=?",orderID,userId).
+	First(&order).Error;err!=nil{
+		return nil,err
+	}
+	response := s.ConvertOrderToResponse(&order)
+
+	return response,nil
+
+}
 
 
 func (s *OrderService) getOrderResponse(tx *gorm.DB,orderID uint) (*dto.OrderResponse, error) {
@@ -93,12 +157,12 @@ func (s *OrderService) getOrderResponse(tx *gorm.DB,orderID uint) (*dto.OrderRes
 		return nil, err
 	}
 
-	return s.ConvertOrderToResponse(&order)
+	return s.ConvertOrderToResponse(&order),nil
 }
 
 
 
-func (s *OrderService) ConvertOrderToResponse(order *models.Order) (*dto.OrderResponse, error) {
+func (s *OrderService) ConvertOrderToResponse(order *models.Order) (*dto.OrderResponse) {
 	orderItems := make([]dto.OrderItemResponse, len(order.OrderItems))
 
 	for i :=  range order.OrderItems {
@@ -133,5 +197,5 @@ func (s *OrderService) ConvertOrderToResponse(order *models.Order) (*dto.OrderRe
 		TotalAmount: order.TotalAmount,
 		OrderItems:  orderItems,
 		CreatedAt:   order.CreatedAt,
-	}, nil
+	}
 }
