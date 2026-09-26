@@ -57,7 +57,8 @@ func main() {
 
 	uploadService := services.NewUploadService(uploadProvider)
 	cartService := services.NewCartService(db)
-	server := server.NewServer(cfg,db,&log, authService, productService, userService,uploadService,cartService)
+	orderService := services.NewOrderService(db)
+	server := server.NewServer(cfg,db,&log, authService, productService, userService,uploadService,cartService,orderService)
 	router := server.SetupRoutes()
 
 	httpServer := &http.Server{

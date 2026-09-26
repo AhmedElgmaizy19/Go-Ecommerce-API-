@@ -19,7 +19,12 @@ func NewOrderService(db *gorm.DB) *OrderService {
 	return &OrderService{db: db}
 }
 
-
+func validateCartForOrder(cart *models.Cart) error {
+	if cart == nil || len(cart.CartItems) == 0 {
+		return errors.New("cart is empty")
+	}
+	return nil
+}
 
 func (s *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 	var orderResponse *dto.OrderResponse
@@ -27,10 +32,17 @@ func (s *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 	err := s.db.Transaction((func(tx *gorm.DB) error {
 
 		var cart models.Cart
+		if err := tx.Preload("CartItems.Product.Category").
+			Where("user_id = ?", userID).
+			First(&cart).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return errors.New("cart is empty")
+			}
+			return err
+		}
 
-
-		if len(cart.CartItems) == 0 {
-			return errors.New("cart is empty")
+		if err := validateCartForOrder(&cart); err != nil {
+			return err
 		}
 
 		var totalAmount float64
@@ -151,13 +163,13 @@ func (s *OrderService) GetOrder(userId, orderID uint) (*dto.OrderResponse,error)
 }
 
 
-func (s *OrderService) getOrderResponse(tx *gorm.DB,orderID uint) (*dto.OrderResponse, error) {
+func (s *OrderService) getOrderResponse(tx *gorm.DB, orderID uint) (*dto.OrderResponse, error) {
 	var order models.Order
-	if err := tx.Preload("OrderItems.Product.Category").First(order, orderID).Error; err != nil {
+	if err := tx.Preload("OrderItems.Product.Category").First(&order, orderID).Error; err != nil {
 		return nil, err
 	}
 
-	return s.ConvertOrderToResponse(&order),nil
+	return s.ConvertOrderToResponse(&order), nil
 }
 
 
