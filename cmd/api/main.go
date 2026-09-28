@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/AhmedElgmaizy19/GO-Ecommerce/docs"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/interfaces"
@@ -19,6 +20,26 @@ import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 )
 
+// @title E-Commerce API
+// @version 1.0
+// @description A modern e-commerce API built with Go, Gin, and GORM
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name   ahmed elgmaizy
+// @contact.url    http://linkedin.com/in/abahjoseph
+// @contact.email  no-email@no-email
+
+// @license.name  Apache 2.0
+// @license.url   http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8080
+// @BasePath /api/v1
+// @schemas http https
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and JWT token.
 func main() {
 	log := logger.New()
 
@@ -46,19 +67,19 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	productService := services.NewProductService(db)
 	userService := services.NewUserService(db)
-		
+
 	var uploadProvider interfaces.UploadService
 
 	if cfg.Upload.UploadeProvider == "s3" {
-		 uploadProvider = providers.NewS3Provider(cfg)
-	}else {
-		 uploadProvider  = providers.NewLocalProvider(cfg.Upload.Path)
+		uploadProvider = providers.NewS3Provider(cfg)
+	} else {
+		uploadProvider = providers.NewLocalProvider(cfg.Upload.Path)
 	}
 
 	uploadService := services.NewUploadService(uploadProvider)
 	cartService := services.NewCartService(db)
 	orderService := services.NewOrderService(db)
-	server := server.NewServer(cfg,db,&log, authService, productService, userService,uploadService,cartService,orderService)
+	server := server.NewServer(cfg, db, &log, authService, productService, userService, uploadService, cartService, orderService)
 	router := server.SetupRoutes()
 
 	httpServer := &http.Server{

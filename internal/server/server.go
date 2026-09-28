@@ -1,11 +1,14 @@
 package server
 
 import (
+	_ "github.com/AhmedElgmaizy19/GO-Ecommerce/docs"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 // Server represents the HTTP server for the application.
@@ -50,6 +53,10 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.Use(gin.Recovery())
 	router.Use(s.corsMiddleware())
 	router.GET("/health", s.healthCheckHandler)
+
+	router.GET("/docs/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
+	router.StaticFile("/api-docs", "./docs/rapidoc.html")
 
 	router.Static("/uploads", "./uploads")
 

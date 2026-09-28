@@ -27,6 +27,10 @@ lint:
 fmt:
 	@go fmt ./...
 
+docs-generate:
+	mkdir -p docs
+	go run github.com/swaggo/swag/cmd/swag@v1.8.12 init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db
+
 migrate-up:
 	migrate -path db/migrations -database "postgresql://postgres:Ahmed01067904633@localhost:5432/ecommerce_shop?sslmode=disable" up
 
