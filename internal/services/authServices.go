@@ -6,6 +6,7 @@ import (
 
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/dto"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/events"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/models"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/utils"
 	"gorm.io/gorm"
@@ -14,12 +15,14 @@ import (
 type AuthService struct {
 	db     *gorm.DB
 	config *config.Config
+	eventPublisher  events.EventPublisher
 }
 
-func NewAuthService(db *gorm.DB, config *config.Config) *AuthService {
+func NewAuthService(db *gorm.DB, config *config.Config,eventPublisher events.EventPublisher) *AuthService {
 	return &AuthService{
 		db:     db,
 		config: config,
+		eventPublisher: eventPublisher,
 	}
 }
 
@@ -77,6 +80,8 @@ func (s *AuthService) GenerateAuthResponse(user *models.User) (*dto.AuthResponse
 	if err := s.db.Create(&refreshtTokenModel).Error; err != nil {
 		return nil, err
 	}
+
+	err = s.eventPublisher.Publish("user.logged-in", user,map[string]string{})
 
 	return &dto.AuthResponse{
 		User: dto.UserResponse{

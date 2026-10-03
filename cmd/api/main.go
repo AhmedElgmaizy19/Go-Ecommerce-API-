@@ -13,11 +13,13 @@ import (
 	_ "github.com/AhmedElgmaizy19/GO-Ecommerce/docs"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/config"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/database"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/events"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/interfaces"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/logger"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/providers"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/server"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/services"
+	"github.com/gin-gonic/gin"
 )
 
 // @title E-Commerce API
@@ -64,7 +66,16 @@ func main() {
 			log.Error().Err(err).Msg("failed to close database connection")
 		}
 	}()
-	authService := services.NewAuthService(db, cfg)
+	ctx := context.Background()
+	event,err := events.NewEventPublisher(ctx, &cfg.AWS)
+	if err != nil {
+		log.Fatal().Err(err).Msg("failed to create event publisher")
+		return
+	}
+
+	gin.SetMode(cfg.Server.GinMode)
+
+	authService := services.NewAuthService(db, cfg, *event)
 	productService := services.NewProductService(db)
 	userService := services.NewUserService(db)
 
