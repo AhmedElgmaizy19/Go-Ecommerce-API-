@@ -14,6 +14,7 @@ type Config struct {
 	JWT      JWTConfig
 	AWS      AWSConfig
 	Upload   UploadConfig
+	SMTP     SMTPConfig
 }
 
 // ServerConfig holds the server-related configuration settings.
@@ -56,6 +57,16 @@ type UploadConfig struct {
 	UploadeProvider string
 }
 
+
+// SMTPConfig holds the SMTP-related configuration settings for sending emails.
+type SMTPConfig struct {
+	Host     string
+	Port     int
+	Username string
+	Password string
+	From     string
+}
+
 // Load loads the configuration settings from environment variables and returns a Config struct.
 func Load() (*Config, error) {
 	_ = godotenv.Load()
@@ -73,6 +84,9 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	smtpPort, _ := strconv.Atoi(getEnv("SMTP_PORT", "1025"))
+
 
 	return &Config{
 		Server: ServerConfig{
@@ -104,6 +118,13 @@ func Load() (*Config, error) {
 			Path:    getEnv("UPLOAD_PATH", "./uploads"),
 			MaxSize: maxUploadSize,
 			UploadeProvider : getEnv("UPLOAD_PROVIDER","local"),
+		},
+		SMTP: SMTPConfig{
+			Host:     getEnv("SMTP_HOST", "localhost"),
+			Port:     smtpPort,
+			Username: getEnv("SMTP_USERNAME", ""),
+			Password: getEnv("SMTP_PASSWORD", ""),
+			From:     getEnv("SMTP_FROM", "noreply@shop.com"),
 		},
 	}, nil
 
