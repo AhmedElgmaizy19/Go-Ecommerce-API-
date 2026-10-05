@@ -40,10 +40,10 @@ docs-generate:
 	go run github.com/swaggo/swag/cmd/swag@v1.8.12 init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db
 
 migrate-up:
-	migrate -path db/migrations -database "postgresql://postgres:Ahmed01067904633@localhost:5432/ecommerce_shop?sslmode=disable" up
+	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5433/ecommerce_shop?sslmode=disable" up
 
 migrate-down:
-	migrate -path db/migrations -database "postgresql://postgres:Ahmed01067904633@localhost:5432/ecommerce_shop?sslmode=disable" down
+	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5433/ecommerce_shop?sslmode=disable" down
 
 
 docker-up:
