@@ -67,7 +67,7 @@ func main() {
 		}
 	}()
 	ctx := context.Background()
-	event,err := events.NewEventPublisher(ctx, &cfg.AWS)
+	event, err := events.NewEventPublisher(ctx, &cfg.AWS)
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to create event publisher")
 		return

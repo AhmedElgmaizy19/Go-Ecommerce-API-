@@ -19,8 +19,8 @@ type Config struct {
 
 // ServerConfig holds the server-related configuration settings.
 type ServerConfig struct {
-	Port    string
-	GinMode string
+	Port      string
+	GinMode   string
 }
 
 // DatabaseConfig holds the database-related configuration settings.

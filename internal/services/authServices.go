@@ -8,6 +8,7 @@ import (
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/dto"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/events"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/models"
+	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/notifications"
 	"github.com/AhmedElgmaizy19/GO-Ecommerce/internal/utils"
 	"gorm.io/gorm"
 )
@@ -81,7 +82,7 @@ func (s *AuthService) GenerateAuthResponse(user *models.User) (*dto.AuthResponse
 		return nil, err
 	}
 
-	err = s.eventPublisher.Publish("user.logged-in", user,map[string]string{})
+	err = s.eventPublisher.Publish(notifications.UserLoggedIn, user,map[string]string{})
 
 	return &dto.AuthResponse{
 		User: dto.UserResponse{
