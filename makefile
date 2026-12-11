@@ -13,7 +13,15 @@ help:
 
 
 build:
-	go build -o bin/api cmd/api/main.go
+	@echo "Building all binaries...."
+	@mkdir -p bin
+	@for cmd in cmd/*/; do \
+    		if [ -d "$$cmd" ]; then \
+    			binary=$$(basename $$cmd); \
+    			echo "Building $$binary..."; \
+    			go build -o bin/$$binary ./$$cmd; \
+    		fi \
+    	done
 
 run:
 	go run cmd/api/main.go
@@ -25,13 +33,17 @@ lint:
 	 @golangci-lint run
 
 fmt:
-	gofmt -w .
+	@go fmt ./...
+
+docs-generate:
+	mkdir -p docs
+	go run github.com/swaggo/swag/cmd/swag@v1.8.12 init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db
 
 migrate-up:
-	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" up
+	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5433/ecommerce_shop?sslmode=disable" up
 
 migrate-down:
-	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5432/ecommerce_shop?sslmode=disable" down
+	migrate -path db/migrations -database "postgresql://postgres:password@localhost:5433/ecommerce_shop?sslmode=disable" down
 
 
 docker-up:
